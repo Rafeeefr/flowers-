@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Little Surprise For You</title>
+    <!-- Beautiful Handwriting Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Quicksand:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-light: #ffcad4;
+            --pink-med: #f4acb7;
+            --pink-dark: #9d8189;
+            --gold: #d4af37;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe3e3 100%);
+            font-family: 'Quicksand', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Floating Background Decorations */
+        .bg-blooms {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* The Envelope Container */
+        .wrapper {
+            position: relative;
+            z-index: 10;
+            perspective: 1000px;
+        }
+
+        .envelope {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            background: #ff8fa3;
+            border-bottom-left-radius: 10px;
+            border-bottom-right-radius: 10px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            cursor: pointer;
+            transition: transform 0.8s ease;
+        }
+
+        .envelope::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            z-index: 4;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 120px solid #ff758f;
+            transform-origin: top;
+            transition: all 0.6s ease-in-out;
+        }
+
+        /* Letter Styling */
+        .letter {
+            position: absolute;
+            bottom: 10px;
+            left: 15px;
+            width: 270px;
+            height: 180px;
+            background: white;
+            border-radius: 5px;
+            z-index: 2;
+            transition: all 0.8s ease;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .letter h1 {
+            font-family: 'Dancing Script', cursive;
+            color: #ff4d6d;
+            margin: 0;
+            font-size: 2rem;
+        }
+
+        .letter p {
+            font-size: 0.9rem;
+            color: #555;
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+
+        .heart-seal {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            font-size: 40px;
+            transition: 0.5s;
+        }
+
+        /* OPEN STATE */
+        .wrapper.open .envelope::before {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+
+        .wrapper.open .letter {
+            transform: translateY(-130px);
+            height: 320px;
+            z-index: 5;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .wrapper.open .heart-seal {
+            opacity: 0;
+        }
+
+        /* Flower Bouquet Animation */
+        .bouquet {
+            font-size: 40px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .wrapper.open .bouquet {
+            display: block;
+            animation: grow 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes grow {
+            0% { transform: scale(0) translateY(20px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+
+        /* Interactive Button */
+        #next-note {
+            margin-top: 15px;
+            background: #ffb3c1;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+            transition: 0.3s;
+        }
+        .wrapper.open #next-note { display: inline-block; }
+        #next-note:hover { background: #ff758f; }
+
+        /* Floating particles */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            animation: floatUp 4s linear forwards;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-blooms" id="bg"></div>
+
+    <div class="wrapper" id="wrapper">
+        <div class="heart-seal">❤️</div>
+        <div class="envelope" onclick="openSurprise()">
+            <div class="letter">
+                <div class="bouquet">💐🌷🌸</div>
+                <h1 id="title">For You...</h1>
+                <p id="message">I just wanted to make you smile today. Open this to see why you're amazing.</p>
+                <button id="next-note" onclick="changeNote(event)">Another Note? ✨</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const notes = [
+            "Your smile is my favorite thing in the world. 😊",
+            "You are more beautiful than all these flowers. 🌸",
+            "Just a reminder: you are doing so well! ✨",
+            "I'm so lucky to have you in my life. ❤️",
+            "You make every ordinary day feel extraordinary. 🌟",
+            "I hope your day is as lovely as you are. 🌷"
+        ];
+
+        let noteIndex = 0;
+
+        function openSurprise() {
+            const wrapper = document.getElementById('wrapper');
+            if(!wrapper.classList.contains('open')) {
+                wrapper.classList.add('open');
+                createHearts();
+                createFlowers();
+            }
+        }
+
+        function changeNote(event) {
+            event.stopPropagation(); // Prevents clicking the envelope again
+            noteIndex = (noteIndex + 1) % notes.length;
+            const msgElement = document.getElementById('message');
+            msgElement.style.opacity = 0;
+            
+            setTimeout(() => {
+                msgElement.innerText = notes[noteIndex];
+                msgElement.style.opacity = 1;
+            }, 300);
+
+            spawnBurst();
+        }
+
+        function createHearts() {
+            setInterval(() => {
+                if(document.getElementById('wrapper').classList.contains('open')) {
+                    const heart = document.createElement('div');
+                    heart.innerHTML = ['❤️', '💖', '💝', '💕'][Math.floor(Math.random() * 4)];
+                    heart.className = 'particle';
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.top = '100vh';
+                    heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                    heart.style.duration = (Math.random() * 3 + 2) + 's';
+                    document.getElementById('bg').appendChild(heart);
+                    setTimeout(() => heart.remove(), 4000);
+                }
+            }, 400);
+        }
+
+        function spawnBurst() {
+            for(let i=0; i<8; i++) {
+                const p = document.createElement('div');
+                p.innerHTML = '✨';
+                p.className = 'particle';
+                p.style.left = '50%';
+                p.style.top = '40%';
+                p.style.transform = `translate(${(Math.random()-0.5)*200}px, ${(Math.random()-0.5)*200}px)`;
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 1000);
+            }
+        }
+
+        // Add drifting petals in background
+        function createFlowers() {
+            for(let i=0; i<15; i++) {
+                const leaf = document.createElement('div');
+                leaf.innerHTML = '🌸';
+                leaf.className = 'particle';
+                leaf.style.left = Math.random() * 100 + 'vw';
+                leaf.style.top = Math.random() * 100 + 'vh';
+                leaf.style.opacity = '0.3';
+                leaf.style.animation = `floatUp ${Math.random()*5+5}s linear infinite`;
+                document.getElementById('bg').appendChild(leaf);
+            }
+        }
+    </script>
+</body>
+</html>
